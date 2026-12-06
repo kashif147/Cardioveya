@@ -348,7 +348,7 @@ export interface DiagnosticReport {
 export interface Communication {
   id: string;
   patientId: string;
-  kind: 'gp-letter' | 'patient-message' | 'discharge-summary';
+  kind: 'gp-letter' | 'patient-message' | 'discharge-summary' | 'specialist-letter';
   to: string;
   subject: string;
   body: string;
@@ -358,3 +358,48 @@ export interface Communication {
   history: { at: string; status: string; by?: string }[];
   relatedId?: string;
 }
+
+/* ---------- Gate 5c entities ---------- */
+
+export interface DeviceRecord {
+  id: string; patientId: string; type: string; manufacturer: string; model: string; serial: string; leads: string[]; implantDate: string; indication: string; feedId?: string;
+}
+
+export interface Transmission {
+  id: string; patientId: string; deviceId: string; receivedAt: string;
+  kind: 'scheduled' | 'alert';
+  /** priority as assigned by the (mock) vendor; Cardioveya does not re-score */
+  vendorPriority: 'high' | 'medium' | 'low';
+  summary: string;
+  items: { label: string; value: string }[];
+  status: 'new' | 'reviewed';
+  disposition?: 'no-action' | 'contact-patient' | 'book-clinic' | 'escalate';
+  note?: string; reviewedBy?: string; reviewedAt?: string;
+}
+
+export type ProcedureStage = 'requested' | 'readiness' | 'scheduled' | 'in-lab' | 'recovery' | 'discharged' | 'cancelled';
+export interface ChecklistItem { id: string; label: string; status: 'open' | 'done' | 'na'; reason?: string; by?: string; at?: string }
+export interface ProcedureCase {
+  id: string; patientId: string; procedure: string; planIds: string[]; operatorId: string; stage: ProcedureStage; scheduledFor?: string;
+  checklist: ChecklistItem[]; reportResponseId?: string; dischargeCommId?: string; history: { at: string; by: string; stage: string; reason?: string }[];
+}
+
+export type RehabStage = 'referred' | 'intake' | 'active' | 'completed' | 'declined' | 'withdrawn';
+export interface RehabEpisode {
+  id: string; patientId: string; planIds: string[]; stage: RehabStage; sessionsPlanned: number | null;
+  sessions: { id: string; at: string; attended: boolean; reason?: string; by: string }[];
+  history: { at: string; by: string; stage: string; reason?: string }[];
+}
+
+export interface MdtCase {
+  id: string; patientId: string; meeting: string; question: string; evidence: string[];
+  status: 'draft' | 'listed' | 'discussed' | 'signed';
+  participants: string[]; options?: string; preference?: string; decision?: string; dissent?: string; ownerId?: string; reviewDate?: string;
+  signedBy?: string; signedAt?: string;
+}
+
+export interface SurveillanceItem {
+  id: string; patientId: string; planId: string; test: string; testLabel: string; due: string; setBy: string; orderId?: string; status: 'planned' | 'requested' | 'done' | 'cancelled'; reason?: string;
+}
+
+export interface FeedReview { id: string; feedId: string; patientId: string; at: string; by: string; action: 'no-action' | 'contacted-patient' | 'escalated'; note?: string; readingsSeen: number }

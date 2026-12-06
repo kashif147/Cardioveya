@@ -19,7 +19,11 @@ export type Action =
   | 'registry.validate'
   | 'integration.retry'
   | 'audit.view'
-  | 'task.update';
+  | 'task.update'
+  | 'procedure.update'
+  | 'device.review'
+  | 'rehab.update'
+  | 'monitoring.review';
 
 const CLINICAL: RoleId[] = [
   'consultant',
@@ -51,6 +55,10 @@ const MATRIX: Record<Action, RoleId[]> = {
   'integration.retry': ['integration'],
   'audit.view': ['informatics', 'safety-officer', 'data-steward', 'integration', 'consultant', 'service-manager'],
   'task.update': [...CLINICAL, 'admin'],
+  'procedure.update': ['consultant', 'registrar', 'interventional', 'cath-nurse', 'nurse-practitioner'],
+  'device.review': ['consultant', 'registrar', 'physiologist', 'nurse-practitioner'],
+  'rehab.update': ['rehab', 'consultant', 'hf-nurse', 'nurse-practitioner'],
+  'monitoring.review': ['consultant', 'registrar', 'hf-nurse', 'nurse-practitioner', 'physiologist'],
 };
 
 export const ROLE_LABEL: Record<RoleId, string> = {

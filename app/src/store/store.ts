@@ -2,11 +2,20 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import * as seed from '../data/seed';
 import * as seed5 from '../data/seed5';
+import * as seed5c from '../data/seed5c';
+import { specialtyActions, type SpecialtyActions } from './specialty';
 import { clinicalActions, type ClinicalActions } from './clinical';
 import { FORMS } from '../forms/definitions';
 import { pruneHidden, validate, type Answers } from '../forms/engine';
 import { can, denialReason, type Action } from '../domain/permissions';
 import type {
+  DeviceRecord,
+  FeedReview,
+  MdtCase,
+  ProcedureCase,
+  RehabEpisode,
+  SurveillanceItem,
+  Transmission,
   Communication,
   DiagnosticOrder,
   DiagnosticReport,
@@ -51,6 +60,13 @@ export interface DataState {
   orders: DiagnosticOrder[];
   reports: DiagnosticReport[];
   communications: Communication[];
+  devices: DeviceRecord[];
+  transmissions: Transmission[];
+  procedures: ProcedureCase[];
+  rehab: RehabEpisode[];
+  mdtCases: MdtCase[];
+  surveillance: SurveillanceItem[];
+  feedReviews: FeedReview[];
 }
 
 export interface FormResponse {
@@ -103,7 +119,7 @@ export interface Actions {
   recordAudit: (e: Omit<AuditEvent, 'id' | 'at' | 'actorId' | 'role' | 'correlationId' | 'outcome'> & { outcome?: AuditEvent['outcome'] }) => void;
 }
 
-export type Store = DataState & SessionState & Actions & ClinicalActions;
+export type Store = DataState & SessionState & Actions & ClinicalActions & SpecialtyActions;
 
 function freshData(): DataState {
   // structuredClone so seed arrays are never mutated
@@ -126,8 +142,15 @@ function freshData(): DataState {
     planTemplates: seed5.planTemplates,
     medicationChanges: seed5.medicationChanges,
     reconciliation: seed5.reconciliation,
-    orders: seed5.orders,
-    reports: seed5.reports,
+    orders: [...seed5.orders, ...seed5c.orders5c],
+    reports: [...seed5.reports, ...seed5c.reports5c],
+    devices: seed5c.devices,
+    transmissions: seed5c.transmissions,
+    procedures: seed5c.procedures,
+    rehab: seed5c.rehab,
+    mdtCases: seed5c.mdtCases,
+    surveillance: seed5c.surveillance,
+    feedReviews: seed5c.feedReviews,
     communications: seed5.communications,
   });
 }
@@ -159,6 +182,7 @@ export const useStore = create<Store>()(
       ...freshData(),
       ...freshSession,
       ...clinicalActions(set, get),
+      ...specialtyActions(set, get),
 
       switchUser: (userId) => {
         const prev = get().userId;

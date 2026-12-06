@@ -17,7 +17,7 @@ import type {
 // Medication doses are synthetic display values, not a dosing reference (G14).
 // Dates are generated relative to "now" so the demo stays current after reset.
 
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 export function d(daysAgo: number, hour = 9, minute = 0): string {
   const t = new Date();
