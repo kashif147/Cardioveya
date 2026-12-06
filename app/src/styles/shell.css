@@ -92,3 +92,8 @@
 .letter { white-space: pre-wrap; border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px; font-size: 13px; background: #fff; }
 .linklike { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; font: inherit; text-decoration: underline; }
 .demo-controls .btn { border-style: dashed; }
+.stage-track { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 8px 0; }
+.stage-track li { font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.stage-track li.done { background: var(--ok-bg); color: var(--ok-text); border-color: transparent; }
+.stage-track li.done::before { content: '✓ '; }
+.stage-track li.current { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }

@@ -1,3 +1,4 @@
+import { SPECIALTY_FORMS } from './specialty';
 import type { FormVersion } from './engine';
 
 // Original proposed templates informed by PRD §B; not reproduced official forms. Clinical sign-off required.
@@ -48,4 +49,4 @@ export const F03_EXAMINATION_V1: FormVersion = {
   ],
 };
 
-export const FORMS: FormVersion[] = [F03_EXAMINATION_V1];
+export const FORMS: FormVersion[] = [F03_EXAMINATION_V1, ...SPECIALTY_FORMS].sort((a, b) => a.formId.localeCompare(b.formId));

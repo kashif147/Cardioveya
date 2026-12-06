@@ -16,6 +16,7 @@ import { Referrals } from './routes/Referrals';
 import { PatientPlans, PatientProblems } from './routes/PatientPlans';
 import { PatientMedications, Titration } from './routes/PatientMedications';
 import { Correspondence, PatientInvestigations, ResultsInbox } from './routes/Investigations';
+import { AfService, CardioOncologyService, DevicesService, HeartFailureService, MdtMeetings, MonitoringService, PatientMonitoring, PatientServices, PreventionService, ProceduresService, RehabService, Schedule, StructuralService } from './routes/Services';
 import { About, AuditLog, CountrySettings, Dashboard, Launcher, Patients } from './routes/pages';
 
 export const routes = [
@@ -31,6 +32,17 @@ export const routes = [
       { path: 'referrals', element: <Referrals /> },
       { path: 'results', element: <ResultsInbox /> },
       { path: 'correspondence', element: <Correspondence /> },
+      { path: 'services/hf', element: <HeartFailureService /> },
+      { path: 'services/af', element: <AfService /> },
+      { path: 'procedures', element: <ProceduresService /> },
+      { path: 'services/devices', element: <DevicesService /> },
+      { path: 'services/structural', element: <StructuralService /> },
+      { path: 'services/rehab', element: <RehabService /> },
+      { path: 'monitoring', element: <MonitoringService /> },
+      { path: 'services/prevention', element: <PreventionService /> },
+      { path: 'services/cardio-oncology', element: <CardioOncologyService /> },
+      { path: 'mdt', element: <MdtMeetings /> },
+      { path: 'schedule', element: <Schedule /> },
       {
         path: 'patients/:id',
         element: <PatientLayout />,
@@ -45,6 +57,8 @@ export const routes = [
           { path: 'titration', element: <Titration /> },
           { path: 'investigations', element: <PatientInvestigations /> },
           { path: 'discharge', element: <Correspondence patientScoped /> },
+          { path: 'services', element: <PatientServices /> },
+          { path: 'monitoring', element: <PatientMonitoring /> },
           { path: 'audit', element: <AuditLog patientScoped /> },
           { path: '*', element: <Planned /> },
         ],

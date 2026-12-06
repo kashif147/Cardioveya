@@ -317,7 +317,9 @@ export function clinicalActions(set: Set, get: Get): ClinicalActions {
       const s = get();
       const c = s.communications.find((x) => x.id === id); if (!c) return { ok: false, reason: 'Not found' };
       if (status === 'signed' || status === 'sent') { const g = s.guard('letter.send', { patientId: c.patientId, objectRef: id }); if (!g.ok) return g; }
-      if (status === 'acknowledged' && user().role !== 'gp') {
+      // External specialist (e.g. oncology) acknowledgement arrives from a mock system; a clinician records it.
+      if (status === 'acknowledged' && c.kind === 'specialist-letter') { const g = s.guard('letter.send', { patientId: c.patientId, objectRef: id }); if (!g.ok) return g; }
+      else if (status === 'acknowledged' && user().role !== 'gp') {
         const reason = 'Only the receiving GP can acknowledge (switch demo role to GP)';
         s.recordAudit({ action: 'communication.acknowledge', patientId: c.patientId, objectRef: id, outcome: 'denied', reason });
         return { ok: false, reason };

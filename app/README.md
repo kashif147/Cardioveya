@@ -12,7 +12,7 @@ Design and analysis documents live next to this folder in `../docs/` (traceabili
 | 2 Information architecture | Done (docs) |
 | 3 UI/UX direction | Done: **B · Pathway Lanes** approved 6 Dec 2026 |
 | 4 Shared foundation | **Implemented and tested** (0.4.0) |
-| 5 Clinical workflows | **5a and 5b implemented and tested** (this version, 0.5.0). 5c (shared care, procedures, devices, valve/MDT, rehab, monitoring, prevention, cardio-oncology) not started |
+| 5 Clinical workflows | **Implemented and tested** (5a/5b in 0.5.0; 5c in this version, 0.6.0) |
 | 6 Advanced capabilities | Not started |
 | 7 Quality assurance | Not started (Gate 4 unit/UI tests only) |
 
@@ -37,6 +37,17 @@ Design and analysis documents live next to this folder in `../docs/` (traceabili
 - Results inbox (S49): latest version per request, unacknowledged by default.
 - Correspondence (patient tab and global): letter draft → signed → sent → delivered → acknowledged; only the GP role can acknowledge; delivery is simulated.
 
+### Implemented in Gate 5c
+- Forms library (S05): F04, F05, F09, F16, F17, F19–F27 added to the forms engine (F18 as a draft template that cannot be signed). Form picker with tier and lifecycle, F05 "not emergency triage" banner, amendments that keep the original, need a reason, and show a field-by-field comparison.
+- Care services tab per patient and service pages: Heart failure, Rhythm and AF, Cath lab and procedures, Devices, Structural and valve, MDT meetings, Rehabilitation, Remote monitoring, Prevention, Cardio-oncology, Schedule (S43, read-only aggregation).
+- Procedures (S12, F16, F21, F25): stage track, readiness checklist (N/A needs a reason; open items block scheduling; locked once scheduled), discharge blocked until a shared-care summary is drafted from the record (refused while reconciliation is open) and signed; GP acknowledgement.
+- Devices (S13, F19, F20, D14): device register, transmissions with vendor priority as received (not re-scored), alerts first; routine transmissions clear in one step, alerts need a review note; dispositions create tasks; duplicate transmissions ignored and audited; disconnected state after a placeholder window.
+- Rehab (S14, F22, F23): referral → intake → active (clinician-set planned sessions) → completed; missed session needs a reason and creates a follow-up task; completion needs attendance.
+- Heart Team (S29, F09, F27): evidence pack with method comparison, list for meeting, record discussion (two or more participants including a consultant or interventional cardiologist, options, patient preference, decision, dissent, owner, review date), sign (role-limited) creates an action task and GP letter draft.
+- Cardio-oncology (S15, F26): oncology regimen read-only from a mock external record, descriptive LVEF comparison with method check, clinician-set surveillance items that can be requested as orders or cancelled with reason, joint decision letter to oncology with recorded external acknowledgement. The oncology plan is never changed.
+- Prevention (S46, F04): clinician-entered risk result with model name and version; no calculation.
+- Remote monitoring (S24, F24): service-hours notice, stale feeds, review with action (escalation needs a note and creates an urgent task), trends without interpolation.
+
 ### Known limitations (Gate 4)
 - Only F03 is wired into the forms engine. F01–F30 and D01–D14 arrive in Gate 5.
 - Amendments, history comparison and the studios are not built yet.
@@ -48,7 +59,7 @@ Design and analysis documents live next to this folder in `../docs/` (traceabili
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # vitest: 33 tests
+npm test           # vitest: 45 tests
 npm run build      # typecheck + production build
 ```
 
@@ -75,6 +86,10 @@ Node 20 or later. No environment variables, back end or network services.
 | `/patients/:id/titration` | S08 titration workspace |
 | `/patients/:id/investigations` | S09 investigations |
 | `/patients/:id/discharge` | Patient correspondence |
+| `/patients/:id/services` | Care services (procedures, rehab, device, Heart Team, cardio-oncology) |
+| `/patients/:id/monitoring` | Remote monitoring (S24) |
+| `/patients/:id/assessment?form=F04` | Forms library (any F-code) |
+| `/services/hf`, `/services/af`, `/procedures`, `/services/devices`, `/services/structural`, `/mdt`, `/services/rehab`, `/monitoring`, `/services/prevention`, `/services/cardio-oncology`, `/schedule` | Service pages |
 | `/audit` | S19 audit log |
 | `/settings/country` | S26 country packs |
 | `/about` | Prototype statement |
@@ -84,12 +99,14 @@ Node 20 or later. No environment variables, back end or network services.
 Switch roles in the top bar. These are demo labels, not real authentication. The permission matrix is in `src/domain/permissions.ts` and `../docs/INFORMATION_ARCHITECTURE.md` §6. Example: Booking administrator cannot sign assessments. The button is disabled with a stated reason, and the store rejects and audits the attempt.
 
 ## Test results (6 Dec 2026)
-`npm test`: 4 files, **33 passed, 0 failed**. They cover:
+`npm test`: 5 files, **45 passed, 0 failed**. They cover:
 - Forms engine: required fields, conditional fields, non-values that need a reason, ranges, pruning hidden answers.
 - Store: permission denial enforced and audited, signing writes observations and timeline, signed records cannot be edited in place, failed save, task transitions and reasons, AI reject needs a reason, pending eGFR stays Unknown, country switch leaves clinical data unchanged, reset.
 - UI: synthetic and patient banners, concurrent lanes, Unknown result, country switch changes the identifier label, sign disabled with a reason, unsaved-changes block, validation messages, deferring a task needs a reason, planned modules are labelled.
 - Journeys J1 and J2 (store level): referral role limits and transitions; template version rules; preliminary, final, duplicate and amended results with version chain and reopened review; titration checks acknowledged before signing, supersede, monitoring task and GP letter; nurse-practitioner scope refusal audited; GP-only acknowledgement; concurrent AF and HF plans sharing one renal task; reconciliation needs a reason and never changes a prescription; ECG acknowledgement role-limited.
 - No network APIs used in source.
+
+- Journeys J3–J7 (store level): readiness blocking and N/A reasons, procedure role limits, discharge needs a signed summary, GP acknowledgement, rehab flow with missed-session follow-up, draft forms cannot be signed, device alert review rules and duplicate handling, Heart Team required elements and sign permission, surveillance and joint decision, F04 conditional requirements, amendments, monitoring review.
 
 Not yet covered by automated tests: Gate 5 screens are checked by screenshot review only (UI tests for them are planned in Gate 7).
 
