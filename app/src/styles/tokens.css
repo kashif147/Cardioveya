@@ -1,0 +1,38 @@
+/* Pathway Lanes design tokens (docs/DESIGN_SYSTEM.md §2) */
+:root {
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --surface-sunken: #f9faf9;
+  --border: #dfe3e1;
+  --border-strong: #c9cfcc;
+  --text: #1c2421;
+  --text-muted: #4f5a56;
+  --accent: #0f6e66;
+  --accent-hover: #0a4f49;
+  --accent-weak: #e3f1ef;
+  --lane-0: #0f6e66; --lane-0-weak: #eef6f5;
+  --lane-1: #2f5fa7; --lane-1-weak: #eef2f9;
+  --lane-2: #7a4d9a; --lane-2-weak: #f4eff8;
+  --lane-3: #8a5a12; --lane-3-weak: #f8f2e8;
+  --lane-4: #2e7d4f; --lane-4-weak: #edf6f0;
+  --lane-5: #9b3b5a; --lane-5-weak: #f9eef2;
+  --warn-text: #6b3f00; --warn-bg: #fdf3e2; --warn-border: #e8c48a;
+  --danger-text: #8f1d14; --danger-bg: #fdecea; --danger-border: #f3b8b2;
+  --ai-text: #3b3175; --ai-bg: #f5f3fb; --ai-border: #cfc8ea;
+  --ok-text: #1f5f3a; --ok-bg: #eaf5ee;
+  --synthetic: #5c3d00;
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 14px; --fs-xl: 18px;
+
+  --s1: 2px; --s2: 4px; --s3: 6px; --s4: 8px; --s5: 12px; --s6: 16px; --s7: 20px; --s8: 24px; --s9: 32px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px;
+  --shadow-overlay: 0 8px 24px rgba(16, 24, 22, 0.16);
+  --focus: 0 0 0 2px #fff, 0 0 0 4px var(--accent);
+  --cell-pad: 7px 8px;
+}
+[data-density='compact'] {
+  --fs-md: 12.5px;
+  --cell-pad: 4px 6px;
+}
