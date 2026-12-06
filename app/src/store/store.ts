@@ -64,6 +64,7 @@ export interface FormResponse {
   updatedAt: string;
   signature?: { userId: string; at: string; simulated: true };
   amends?: string;
+  amendReason?: string;
 }
 
 export interface AIDecision {
@@ -97,7 +98,7 @@ export interface Actions {
   /** permission + audit wrapper used by every clinical action */
   guard: (action: Action, ctx: { patientId?: string; objectRef?: string }) => Result;
   updateTask: (taskId: string, next: TaskStatus, reason?: string) => Result;
-  saveForm: (input: { responseId?: string; patientId: string; formId: string; answers: Answers; sign: boolean }) => Result & { id?: string; errors?: { fieldId: string; message: string }[] };
+  saveForm: (input: { responseId?: string; patientId: string; formId: string; answers: Answers; sign: boolean; amendsId?: string; amendReason?: string }) => Result & { id?: string; errors?: { fieldId: string; message: string }[] };
   decideAI: (fixtureId: string, patientId: string, d: Omit<AIDecision, 'by' | 'at'>) => Result;
   recordAudit: (e: Omit<AuditEvent, 'id' | 'at' | 'actorId' | 'role' | 'correlationId' | 'outcome'> & { outcome?: AuditEvent['outcome'] }) => void;
 }
@@ -207,10 +208,14 @@ export const useStore = create<Store>()(
         return { ok: true };
       },
 
-      saveForm: ({ responseId, patientId, formId, answers, sign }) => {
+      saveForm: ({ responseId, patientId, formId, answers, sign, amendsId, amendReason }) => {
         const s = get();
         const form = FORMS.find((f) => f.formId === formId);
         if (!form) return { ok: false, reason: 'Form not found' };
+        if (sign && form.lifecycle !== 'published') return { ok: false, reason: `${form.formId} is a ${form.lifecycle} template (${form.tier}); it can be drafted but not signed in this prototype` };
+        const amended = amendsId ? s.formResponses.find((r) => r.id === amendsId) : undefined;
+        if (amendsId && (!amended || amended.status !== 'signed')) return { ok: false, reason: 'Only a signed record can be amended' };
+        if (amendsId && sign && !amendReason?.trim()) return { ok: false, reason: 'An amendment needs a reason' };
         if (sign) {
           const g = s.guard('assessment.sign', { patientId, objectRef: formId });
           if (!g.ok) return g;
@@ -227,11 +232,12 @@ export const useStore = create<Store>()(
         }
         const now = new Date().toISOString();
         const existing = responseId ? s.formResponses.find((r) => r.id === responseId) : undefined;
-        if (existing?.status === 'signed') return { ok: false, reason: 'Signed records cannot be edited. Use Amend (Gate 5).' };
+        if (existing?.status === 'signed') return { ok: false, reason: 'Signed records cannot be edited in place. Use Amend, which keeps the original.' };
         const id = existing?.id ?? newId('fr');
         const resp: FormResponse = {
           id, patientId, formId, formVersion: form.version, answers: clean, status: sign ? 'signed' : 'draft', authorId: s.userId, updatedAt: now,
           signature: sign ? { userId: s.userId, at: now, simulated: true } : undefined,
+          amends: amendsId ?? existing?.amends, amendReason: amendReason ?? existing?.amendReason,
         };
         const ctx = [clean['bp.position']?.value, clean['bp.arm']?.value ? `${clean['bp.arm']?.value} arm` : undefined].filter(Boolean).join(', ');
         const newObs: Observation[] = sign
@@ -246,13 +252,14 @@ export const useStore = create<Store>()(
               }))
           : [];
         set((st) => ({
-          formResponses: existing ? st.formResponses.map((r) => (r.id === id ? resp : r)) : [resp, ...st.formResponses],
+          formResponses: (existing ? st.formResponses.map((r) => (r.id === id ? resp : r)) : [resp, ...st.formResponses])
+            .map((r) => (sign && resp.amends && r.id === resp.amends ? { ...r, status: 'amended' as const } : r)),
           observations: [...st.observations, ...newObs],
           timeline: sign
-            ? [{ id: newId('ev'), patientId, at: now, category: 'assessment' as const, title: `${form.formId} ${form.title} v${form.version} signed`, planIds: [], actor: st.userId, source: { system: 'manual' as const, sourceId: id }, status: 'Signed' }, ...st.timeline]
+            ? [{ id: newId('ev'), patientId, at: now, category: 'assessment' as const, title: `${form.formId} ${form.title} v${form.version} ${resp.amends ? 'amended' : 'signed'}`, planIds: [], actor: st.userId, source: { system: 'manual' as const, sourceId: id }, status: 'Signed' }, ...st.timeline]
             : st.timeline,
         }));
-        s.recordAudit({ action: sign ? 'form.sign' : 'form.save-draft', patientId, objectRef: `${formId}@${form.version}:${id}` });
+        s.recordAudit({ action: sign ? (resp.amends ? 'form.amend' : 'form.sign') : 'form.save-draft', patientId, objectRef: `${formId}@${form.version}:${id}`, oldValue: resp.amends, reason: sign ? resp.amendReason : undefined });
         return { ok: true, id };
       },
 
